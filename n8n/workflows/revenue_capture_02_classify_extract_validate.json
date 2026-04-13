@@ -1,0 +1,111 @@
+{
+  "name": "Revenue Capture Agent - 02 Classify Extract Validate",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Classification + Extraction + Validation\n\nPurpose: use the LLM only for language understanding, then deterministic validation and policy decide the tier.\n\nProduction replacement nodes:\n- LLM classify/extract HTTP node\n- JSON schema validation\n- Postgres reference lookup\n- Policy service HTTP node\n- Audit event write"
+      },
+      "id": "2b5f0b4a-7db7-4d8e-8fd9-200000000001",
+      "name": "Pipeline Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "2b5f0b4a-7db7-4d8e-8fd9-200000000002",
+      "name": "Manual Demo Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"request_id\": \"demo-request-001\",\n  \"request_type\": \"new_assignment_request\",\n  \"request_type_confidence\": 0.92,\n  \"extracted_fields\": {\n    \"customer\": \"Acme Logistics\",\n    \"location\": \"Tracy Warehouse\",\n    \"role\": \"Forklift Operator\",\n    \"dates\": \"next Mon-Thu\",\n    \"time\": \"6:00am-2:30pm\",\n    \"headcount\": 12,\n    \"prior_assignment_reference\": \"same setup as last week\",\n    \"orientation\": \"Sunday\"\n  }\n}"
+      },
+      "id": "2b5f0b4a-7db7-4d8e-8fd9-200000000003",
+      "name": "LLM Classify + Extract",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -120,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"request_id\": \"demo-request-001\",\n  \"resolved_customer\": \"Acme Logistics\",\n  \"resolved_location\": \"Tracy Warehouse\",\n  \"resolved_role\": \"Forklift Operator\",\n  \"resolved_template\": \"Tracy Forklift AM - prior week\",\n  \"resolution_confidence\": 0.91\n}"
+      },
+      "id": "2b5f0b4a-7db7-4d8e-8fd9-200000000004",
+      "name": "Resolve Context",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"request_id\": \"demo-request-001\",\n  \"blocking_errors\": [],\n  \"warnings\": [\"Prior assignment template copied; operator approval required\"],\n  \"automation_tier\": \"approval_required\",\n  \"downstream_mutation_allowed\": false,\n  \"human_approval_required\": true\n}"
+      },
+      "id": "2b5f0b4a-7db7-4d8e-8fd9-200000000005",
+      "name": "Validate + Decide Tier",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        460,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Demo Trigger": {
+      "main": [
+        [
+          {
+            "node": "LLM Classify + Extract",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LLM Classify + Extract": {
+      "main": [
+        [
+          {
+            "node": "Resolve Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Context": {
+      "main": [
+        [
+          {
+            "node": "Validate + Decide Tier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
+

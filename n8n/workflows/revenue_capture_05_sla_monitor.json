@@ -1,0 +1,85 @@
+{
+  "name": "Revenue Capture Agent - 05 SLA Monitor",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "SLA Monitor\n\nPurpose: catch stale requests before they become lost revenue.\n\nProduction replacement nodes:\n- Schedule Trigger\n- Postgres query for stale requests\n- Slack/email reminders\n- Audit event writes\n- Escalation branch"
+      },
+      "id": "5b5f0b4a-7db7-4d8e-8fd9-500000000001",
+      "name": "SLA Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "5b5f0b4a-7db7-4d8e-8fd9-500000000002",
+      "name": "Manual Demo Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"stale_requests\": [\n    {\n      \"request_id\": \"demo-request-004\",\n      \"customer\": \"Acme Logistics\",\n      \"status\": \"awaiting_approval\",\n      \"age_minutes\": 74,\n      \"sla_minutes\": 60\n    }\n  ]\n}"
+      },
+      "id": "5b5f0b4a-7db7-4d8e-8fd9-500000000003",
+      "name": "Find Stale Requests",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -120,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"notification\": \"1 request is past SLA: Acme Logistics awaiting approval for 74 minutes.\",\n  \"target_channel\": \"ops-alerts\",\n  \"audit_event\": \"SLA_REMINDER_SENT\"\n}"
+      },
+      "id": "5b5f0b4a-7db7-4d8e-8fd9-500000000004",
+      "name": "Notify Ops",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        180,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Demo Trigger": {
+      "main": [
+        [
+          {
+            "node": "Find Stale Requests",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find Stale Requests": {
+      "main": [
+        [
+          {
+            "node": "Notify Ops",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

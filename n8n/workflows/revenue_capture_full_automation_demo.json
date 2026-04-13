@@ -1,0 +1,564 @@
+[
+  {
+    "id": "v6jLxUSnDt0yoctR",
+    "name": "Revenue Capture Agent - Request to Assignment Flow",
+    "active": false,
+    "isArchived": false,
+    "nodes": [
+      {
+        "parameters": {
+          "content": "Revenue Capture Agent\nRequest-to-Assignment Flow\n\nThis automation converts inbound staffing requests into validated operational outcomes:\n\n1. Assignment plan\n2. Change plan\n3. Clarification request\n4. Exception case\n\nThe presentation trigger runs a complete sample batch. The branded intake nodes show the production entry points.",
+          "height": 340,
+          "width": 500
+        },
+        "id": "note-title",
+        "name": "Workflow Summary",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          -860,
+          -520
+        ]
+      },
+      {
+        "parameters": {
+          "content": "Safety Boundary\n\nThe system can recommend and prepare work, but downstream writes are gated by validation, confidence, and approval rules.\n\nNo unapproved assignment changes are sent to production systems.",
+          "height": 260,
+          "width": 420
+        },
+        "id": "note-control",
+        "name": "Control Boundary",
+        "type": "n8n-nodes-base.stickyNote",
+        "typeVersion": 1,
+        "position": [
+          860,
+          -520
+        ]
+      },
+      {
+        "parameters": {
+          "trigger": [
+            "message"
+          ],
+          "watchWorkspace": true
+        },
+        "id": "slack-intake",
+        "name": "Slack Request Intake",
+        "type": "n8n-nodes-base.slackTrigger",
+        "typeVersion": 1,
+        "position": [
+          -760,
+          -130
+        ],
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "pollTimes": {
+            "item": [
+              {
+                "mode": "everyMinute"
+              }
+            ]
+          },
+          "simple": false,
+          "filters": {}
+        },
+        "id": "email-intake",
+        "name": "Email Request Intake",
+        "type": "n8n-nodes-base.gmailTrigger",
+        "typeVersion": 1.3,
+        "position": [
+          -760,
+          40
+        ],
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "path": "staffing-request",
+          "formTitle": "Staffing Request Intake",
+          "formDescription": "Submit a new labor request or assignment update.",
+          "formFields": {
+            "values": [
+              {
+                "fieldLabel": "Request details",
+                "fieldType": "textarea",
+                "requiredField": true
+              },
+              {
+                "fieldLabel": "Customer",
+                "fieldType": "text"
+              },
+              {
+                "fieldLabel": "Urgency",
+                "fieldType": "dropdown",
+                "fieldOptions": {
+                  "values": [
+                    {
+                      "option": "Today"
+                    },
+                    {
+                      "option": "This week"
+                    },
+                    {
+                      "option": "Planned"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "form-intake",
+        "name": "Customer Form Intake",
+        "type": "n8n-nodes-base.formTrigger",
+        "typeVersion": 2.5,
+        "position": [
+          -760,
+          210
+        ],
+        "disabled": true
+      },
+      {
+        "parameters": {
+          "httpMethod": "POST",
+          "path": "revenue-capture-intake",
+          "responseMode": "lastNode",
+          "options": {}
+        },
+        "id": "crm-intake",
+        "name": "CRM / Ops System Intake",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.1,
+        "position": [
+          -760,
+          380
+        ],
+        "webhookId": "revenue-capture-intake",
+        "disabled": true
+      },
+      {
+        "parameters": {},
+        "id": "sample-batch",
+        "name": "Run Intake Batch",
+        "type": "n8n-nodes-base.manualTrigger",
+        "typeVersion": 1,
+        "position": [
+          -760,
+          570
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const now = new Date().toISOString();\nconst inboundRequests = [\n  {\n    source_type: 'slack',\n    source_message_id: 'slack-request-001',\n    source_thread_id: 'tracy-expansion-thread',\n    sender: { name: 'Jordan Smith', email: 'jordan@acme.example', role: 'customer operations' },\n    raw_text: 'Need 12 forklift operators next Mon-Thu, Tracy warehouse, 6am-2:30pm, same setup as last week but add 2 more people, orientation Sunday.',\n    received_at: now\n  },\n  {\n    source_type: 'gmail',\n    source_message_id: 'email-request-002',\n    source_thread_id: 'tracy-change-thread',\n    sender: { name: 'Jordan Smith', email: 'jordan@acme.example', role: 'customer operations' },\n    raw_text: \"For tomorrow's Tracy assignment, bump headcount from 8 to 10 and turn on backfill.\",\n    received_at: now\n  },\n  {\n    source_type: 'form',\n    source_message_id: 'form-request-003',\n    source_thread_id: 'friday-shift-thread',\n    sender: { name: 'Account Manager Intake', email: 'am@workwhile.example', role: 'account manager' },\n    raw_text: 'Can you put up another warehouse shift for Friday?',\n    received_at: now\n  },\n  {\n    source_type: 'crm',\n    source_message_id: 'crm-request-004',\n    source_thread_id: 'california-coverage-thread',\n    sender: { name: 'CRM Account Note', email: null, role: 'account record' },\n    raw_text: 'We need coverage across all California sites for the next six weeks, same structure as Q4 but cheaper if possible.',\n    received_at: now\n  }\n];\nreturn inboundRequests.map((request, index) => ({ json: { ...request, intake_number: index + 1 } }));"
+        },
+        "id": "request-feed",
+        "name": "Request Feed",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -500,
+          570
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "function fromWebhook(item) {\n  const body = item.json.body ?? item.json;\n  if (body.raw_text || body.message_text) {\n    return [{\n      source_type: body.source_type ?? 'webhook',\n      source_message_id: body.source_message_id ?? ('webhook-' + Date.now()),\n      source_thread_id: body.source_thread_id ?? null,\n      sender: body.sender ?? { name: 'Webhook Sender', email: null, role: 'unknown' },\n      raw_text: body.raw_text ?? body.message_text,\n      received_at: body.received_at ?? new Date().toISOString()\n    }];\n  }\n  return [];\n}\nfunction safeIdPart(value) {\n  return String(value ?? 'missing').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '').slice(0, 32);\n}\nconst input = $input.all();\nconst requests = input.flatMap((item) => item.json.raw_text ? [item.json] : fromWebhook(item));\nreturn requests.map((request, index) => {\n  const stable = [request.source_type, request.source_message_id, index + 1].map(safeIdPart).join('_');\n  return {\n    json: {\n      request_id: 'req_' + stable,\n      source: {\n        type: request.source_type,\n        message_id: request.source_message_id,\n        thread_id: request.source_thread_id\n      },\n      sender: request.sender,\n      received_at: request.received_at,\n      raw_text: request.raw_text,\n      normalized_text: request.raw_text.split(' ').filter(Boolean).join(' ').trim(),\n      status: 'received',\n      audit_events: [\n        { event_type: 'REQUEST_RECEIVED', actor_type: 'system', detail: 'Inbound request captured and normalized' }\n      ]\n    }\n  };\n});"
+        },
+        "id": "normalize",
+        "name": "Normalize Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          -220,
+          220
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "function field(raw, normalized, confidence) { return { raw, normalized, confidence }; }\nfunction parseRequest(item) {\n  const text = item.normalized_text.toLowerCase();\n  const extracted = {};\n  let request_type = 'unsupported_or_other';\n  let request_type_confidence = 0.62;\n  let explanation = 'Request needs review before routing.';\n\n  if (text.includes('forklift') && text.includes('same setup as last week')) {\n    request_type = 'new_assignment_request';\n    request_type_confidence = 0.92;\n    explanation = 'New staffing request referencing a prior assignment template.';\n    Object.assign(extracted, {\n      customer: field(null, null, 0),\n      location: field('Tracy warehouse', 'Tracy Warehouse', 0.94),\n      role: field('forklift operators', 'Forklift Operator', 0.96),\n      shift_dates: field('next Mon-Thu', 'next Monday through Thursday', 0.9),\n      start_time: field('6am', '06:00', 0.96),\n      end_time: field('2:30pm', '14:30', 0.96),\n      headcount: field('12', 12, 0.99),\n      prior_assignment_reference: field('same setup as last week', 'last_week_same_setup', 0.88),\n      orientation_details: field('orientation Sunday', 'Sunday orientation', 0.86),\n      backfill_preference: field(null, null, 0),\n      notes: field('add 2 more people', 'Increase prior headcount by 2', 0.88)\n    });\n  } else if (text.includes('bump headcount') || text.includes('turn on backfill')) {\n    request_type = 'assignment_modification';\n    request_type_confidence = 0.88;\n    explanation = 'Customer is requesting a change to a live assignment.';\n    Object.assign(extracted, {\n      location: field('Tracy assignment', 'Tracy Warehouse', 0.86),\n      shift_dates: field('tomorrow', 'tomorrow', 0.82),\n      headcount: field('from 8 to 10', 10, 0.96),\n      backfill_preference: field('turn on backfill', true, 0.97),\n      prior_assignment_reference: field(\"tomorrow's Tracy assignment\", 'tomorrow_tracy_assignment', 0.82)\n    });\n  } else if (text.includes('another warehouse shift')) {\n    request_type = 'new_shift_request';\n    request_type_confidence = 0.71;\n    explanation = 'New shift request with missing launch details.';\n    Object.assign(extracted, {\n      role: field('warehouse shift', 'Warehouse Associate', 0.65),\n      shift_dates: field('Friday', 'Friday', 0.8)\n    });\n  } else if (text.includes('all california sites') || text.includes('cheaper')) {\n    request_type = 'unsupported_or_other';\n    request_type_confidence = 0.43;\n    explanation = 'Complex multi-site request with pricing language.';\n    Object.assign(extracted, {\n      location: field('all California sites', 'multiple_california_sites', 0.58),\n      shift_dates: field('next six weeks', 'six_week_range', 0.7),\n      prior_assignment_reference: field('same structure as Q4', 'q4_structure', 0.45),\n      notes: field('cheaper if possible', 'pricing_change_requested', 0.9)\n    });\n  }\n\n  return {\n    ...item,\n    status: 'classified',\n    classification: { request_type, confidence: request_type_confidence, explanation },\n    extracted_fields: extracted,\n    audit_events: [...item.audit_events, { event_type: 'REQUEST_CLASSIFIED', actor_type: 'intelligence_layer', detail: explanation }]\n  };\n}\nreturn $input.all().map((item) => ({ json: parseRequest(item.json) }));"
+        },
+        "id": "classify",
+        "name": "Classify Request Intent",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          80,
+          220
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const reference = {\n  customers: [{ id: 'cust_acme', name: 'Acme Logistics', domains: ['acme.example'] }],\n  locations: [{ id: 'loc_tracy', customer_id: 'cust_acme', name: 'Tracy Warehouse', aliases: ['tracy warehouse', 'tracy assignment'] }],\n  roles: [{ id: 'role_forklift', name: 'Forklift Operator', aliases: ['forklift operators', 'forklift operator'] }, { id: 'role_warehouse', name: 'Warehouse Associate', aliases: ['warehouse shift', 'warehouse'] }],\n  assignments: [{ id: 'asg_tracy_am_prior', name: 'Tracy Forklift AM - Prior Week', customer_id: 'cust_acme', location_id: 'loc_tracy', role_id: 'role_forklift', headcount: 10, start_time: '06:00', end_time: '14:30', pay_reference: 'standard_forklift_rate', requirements: ['Forklift certification'], notification_contacts: ['ops-lead@acme.example'] }, { id: 'asg_tracy_tomorrow', name: 'Tracy Forklift AM - Tomorrow', customer_id: 'cust_acme', location_id: 'loc_tracy', role_id: 'role_forklift', headcount: 8, backfill_enabled: false }]\n};\nfunction resolve(item) {\n  const email = item.sender.email || '';\n  const customer = reference.customers.find((c) => c.domains.some((domain) => email.endsWith(domain))) ?? null;\n  const locationRaw = item.extracted_fields.location?.normalized?.toString().toLowerCase() ?? '';\n  const location = reference.locations.find((loc) => loc.aliases.includes(locationRaw) || loc.name.toLowerCase() === locationRaw) ?? null;\n  const roleRaw = item.extracted_fields.role?.normalized?.toString().toLowerCase() ?? item.extracted_fields.role?.raw?.toString().toLowerCase() ?? '';\n  const role = reference.roles.find((r) => r.aliases.includes(roleRaw) || r.name.toLowerCase() === roleRaw) ?? null;\n  let prior_assignment = null;\n  let target_assignment = null;\n  if (item.extracted_fields.prior_assignment_reference?.normalized === 'last_week_same_setup') prior_assignment = reference.assignments[0];\n  if (item.extracted_fields.prior_assignment_reference?.normalized === 'tomorrow_tracy_assignment') target_assignment = reference.assignments[1];\n  const candidates = [customer && { entity_type: 'customer', ...customer, confidence: 0.96 }, location && { entity_type: 'location', ...location, confidence: 0.91 }, role && { entity_type: 'role', ...role, confidence: role.id === 'role_warehouse' ? 0.65 : 0.94 }, prior_assignment && { entity_type: 'prior_assignment', ...prior_assignment, confidence: 0.91 }, target_assignment && { entity_type: 'target_assignment', ...target_assignment, confidence: 0.84 }].filter(Boolean);\n  return {\n    ...item,\n    status: 'context_resolved',\n    reference_data_used: 'staffing_reference_dataset',\n    resolved_entities: { customer, location, role, prior_assignment, target_assignment },\n    resolution_candidates: candidates,\n    audit_events: [...item.audit_events, { event_type: 'CONTEXT_RESOLVED', actor_type: 'system', detail: candidates.length ? 'Matched request against customer, location, role, and assignment records' : 'No confident reference match' }]\n  };\n}\nreturn $input.all().map((item) => ({ json: resolve(item.json) }));"
+        },
+        "id": "resolve",
+        "name": "Resolve Customer Context",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          380,
+          220
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const requiredForNew = ['location', 'role', 'shift_dates', 'start_time', 'end_time', 'headcount'];\nfunction hasField(item, name) { return item.extracted_fields[name]?.normalized !== undefined && item.extracted_fields[name]?.normalized !== null; }\nfunction validate(item) {\n  const blocking_errors = [];\n  const warnings = [];\n  const informational = [];\n  const reason_codes = [];\n  const missing_fields = [];\n  const type = item.classification.request_type;\n\n  if (item.classification.confidence < 0.65) {\n    blocking_errors.push({ code: 'LOW_CONFIDENCE', message: 'Confidence is below automation threshold.' });\n    reason_codes.push('LOW_CONFIDENCE');\n  }\n  if (type === 'new_assignment_request') {\n    for (const field of requiredForNew) if (!hasField(item, field)) missing_fields.push(field);\n    if (item.resolved_entities.prior_assignment) warnings.push({ code: 'PRIOR_TEMPLATE_USED', message: 'Request references prior assignment context; approval required.' });\n    if (missing_fields.length === 0) reason_codes.push('REQUIRED_FIELDS_COMPLETE');\n  }\n  if (type === 'new_shift_request') {\n    for (const field of requiredForNew) if (!hasField(item, field)) missing_fields.push(field);\n  }\n  if (type === 'assignment_modification') {\n    reason_codes.push('LIVE_ASSIGNMENT_CHANGE');\n    if (!item.resolved_entities.target_assignment) blocking_errors.push({ code: 'TARGET_ASSIGNMENT_AMBIGUOUS', message: 'Could not identify the target assignment.' });\n    warnings.push({ code: 'APPROVAL_REQUIRED', message: 'Change affects an existing assignment.' });\n  }\n  const text = item.normalized_text.toLowerCase();\n  if (text.includes('all california sites')) {\n    blocking_errors.push({ code: 'MULTI_SITE_SCOPE', message: 'Multi-site request requires human scoping.' });\n    reason_codes.push('MULTI_SITE_SCOPE');\n  }\n  if (text.includes('six weeks')) {\n    blocking_errors.push({ code: 'EXTENDED_SCHEDULE', message: 'Extended schedule requires human scoping.' });\n    reason_codes.push('EXTENDED_SCHEDULE');\n  }\n  if (text.includes('cheaper')) {\n    blocking_errors.push({ code: 'COMMERCIAL_REVIEW', message: 'Pricing language requires account manager review.' });\n    reason_codes.push('COMMERCIAL_REVIEW');\n  }\n  let automation_tier = 'exception_only';\n  let outcome = 'exception_case';\n  let output_index = 3;\n  let downstream_mutation_allowed = false;\n  let human_approval_required = true;\n  let customer_contact_allowed = false;\n\n  if (blocking_errors.length > 0) {\n    automation_tier = 'exception_only'; outcome = 'exception_case'; output_index = 3;\n  } else if (missing_fields.length > 0) {\n    automation_tier = 'clarification_required'; outcome = 'clarification_plan'; output_index = 2; customer_contact_allowed = true;\n    reason_codes.push('MISSING_REQUIRED_FIELDS');\n  } else if (type === 'assignment_modification') {\n    automation_tier = 'approval_required'; outcome = 'change_plan'; output_index = 1;\n  } else if (type === 'new_assignment_request') {\n    automation_tier = 'approval_required'; outcome = 'assignment_plan'; output_index = 0;\n  }\n  const explanation = blocking_errors.length ? 'Routed to exception review.' : missing_fields.length ? 'Clarification required before launch.' : 'Ready for operator review.';\n  return {\n    ...item,\n    status: 'validated',\n    validation: { blocking_errors, warnings, informational, missing_fields },\n    policy: { automation_tier, outcome, downstream_mutation_allowed, customer_contact_allowed, human_approval_required, reason_codes, explanation },\n    routing: { output_index, outcome },\n    audit_events: [...item.audit_events, { event_type: 'ROUTE_SELECTED', actor_type: 'system', detail: explanation }]\n  };\n}\nreturn $input.all().map((item) => ({ json: validate(item.json) }));"
+        },
+        "id": "validate",
+        "name": "Validate Request",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          680,
+          220
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "expression",
+          "numberOutputs": 4,
+          "output": "={{ $json.routing.output_index }}"
+        },
+        "id": "switch",
+        "name": "Route Work Item",
+        "type": "n8n-nodes-base.switch",
+        "typeVersion": 3.4,
+        "position": [
+          980,
+          220
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "return $input.all().map((item) => {\n  const prior = item.json.resolved_entities.prior_assignment;\n  const plan = {\n    plan_type: 'assignment_plan',\n    plan_id: item.json.request_id + '_assignment_plan',\n    customer: item.json.resolved_entities.customer?.name ?? 'Unknown customer',\n    location: item.json.resolved_entities.location?.name ?? item.json.extracted_fields.location?.normalized,\n    position: item.json.resolved_entities.role?.name ?? item.json.extracted_fields.role?.normalized,\n    schedule: { dates: item.json.extracted_fields.shift_dates?.normalized, start_time: item.json.extracted_fields.start_time?.normalized, end_time: item.json.extracted_fields.end_time?.normalized },\n    headcount: item.json.extracted_fields.headcount?.normalized,\n    pay_reference: prior?.pay_reference ?? null,\n    requirements: prior?.requirements ?? [],\n    orientation: item.json.extracted_fields.orientation_details?.normalized ?? null,\n    assumptions: ['Copied pay, requirements, and notification contacts from prior assignment because the customer requested the same setup.'],\n    status: 'ready_for_review'\n  };\n  return { json: { ...item.json, status: 'assignment_plan_ready', outcome_payload: plan, audit_events: [...item.json.audit_events, { event_type: 'ASSIGNMENT_PLAN_READY', actor_type: 'system', detail: 'Assignment plan prepared for review' }] } };\n});"
+        },
+        "id": "assignment",
+        "name": "Create Assignment Plan",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1260,
+          -80
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "return $input.all().map((item) => {\n  const before = item.json.resolved_entities.target_assignment ?? {};\n  const after = { ...before, headcount: item.json.extracted_fields.headcount?.normalized ?? before.headcount, backfill_enabled: item.json.extracted_fields.backfill_preference?.normalized ?? before.backfill_enabled };\n  const plan = {\n    plan_type: 'change_plan',\n    plan_id: item.json.request_id + '_change_plan',\n    target_assignment: before.name ?? 'Unresolved assignment',\n    requested_operations: ['increase_headcount', 'enable_backfill'],\n    before_state: before,\n    after_state: after,\n    diff_summary: 'Headcount 8 -> 10; backfill off -> on',\n    approval_required: true,\n    status: 'ready_for_review'\n  };\n  return { json: { ...item.json, status: 'change_plan_ready', outcome_payload: plan, audit_events: [...item.json.audit_events, { event_type: 'CHANGE_PLAN_READY', actor_type: 'system', detail: 'Assignment change plan prepared for review' }] } };\n});"
+        },
+        "id": "change",
+        "name": "Create Change Plan",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1260,
+          100
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "return $input.all().map((item) => {\n  const missing = item.json.validation.missing_fields;\n  const plan = {\n    plan_type: 'clarification_plan',\n    plan_id: item.json.request_id + '_clarification_plan',\n    missing_fields: missing,\n    minimum_question_set: ['location', 'role', 'shift start/end time', 'headcount'],\n    suggested_message: 'Happy to. To set this up, I need the location, role, shift start/end time, and headcount. If this should match a prior shift, send that reference and I can use it as the template.',\n    status: 'ready_for_review'\n  };\n  return { json: { ...item.json, status: 'clarification_ready', outcome_payload: plan, audit_events: [...item.json.audit_events, { event_type: 'CLARIFICATION_READY', actor_type: 'system', detail: 'Clarification request prepared for review' }] } };\n});"
+        },
+        "id": "clarification",
+        "name": "Draft Clarification",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1260,
+          280
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "return $input.all().map((item) => {\n  const plan = {\n    plan_type: 'exception_case',\n    case_id: item.json.request_id + '_exception_case',\n    severity: item.json.policy.reason_codes.includes('COMMERCIAL_REVIEW') ? 'high' : 'medium',\n    reason_codes: item.json.policy.reason_codes,\n    summary: 'Complex request requires human scoping before any staffing action is launched.',\n    evidence: { raw_text: item.json.raw_text, blocking_errors: item.json.validation.blocking_errors },\n    recommended_next_action: 'Assign to the account owner to confirm scope, sites, duration, and commercial terms.',\n    status: 'open'\n  };\n  return { json: { ...item.json, status: 'exception_opened', outcome_payload: plan, audit_events: [...item.json.audit_events, { event_type: 'EXCEPTION_OPENED', actor_type: 'system', detail: 'Exception case opened for account owner review' }] } };\n});"
+        },
+        "id": "exception",
+        "name": "Create Exception Case",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1260,
+          460
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "append",
+          "numberInputs": 4
+        },
+        "id": "merge",
+        "name": "Collect Work Items",
+        "type": "n8n-nodes-base.merge",
+        "typeVersion": 3.2,
+        "position": [
+          1580,
+          220
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "return $input.all().map((item) => {\n  const j = item.json;\n  const connector_jobs = [];\n  const outbound_messages = [];\n  if (j.policy.outcome === 'assignment_plan') {\n    connector_jobs.push({ connector_type: 'launch_queue_write', idempotency_key: j.request_id + ':assignment_plan:v1', status: 'queued_after_approval', payload_summary: 'Write assignment plan to launch queue after approval' });\n    outbound_messages.push({ channel: j.source.type, status: 'draft', body: 'Prepared for review: Tracy forklift assignment next Mon-Thu, 6:00am-2:30pm, 12 workers, Sunday orientation.' });\n  }\n  if (j.policy.outcome === 'change_plan') {\n    connector_jobs.push({ connector_type: 'assignment_update', idempotency_key: j.request_id + ':change_plan:v1', status: 'queued_after_approval', payload_summary: 'Apply headcount and backfill changes after approval' });\n    outbound_messages.push({ channel: j.source.type, status: 'draft', body: 'Prepared for review: headcount 8 to 10 and backfill enabled for the Tracy assignment tomorrow.' });\n  }\n  if (j.policy.outcome === 'clarification_plan') {\n    outbound_messages.push({ channel: j.source.type, status: 'ready_for_review', body: j.outcome_payload.suggested_message });\n  }\n  if (j.policy.outcome === 'exception_case') {\n    connector_jobs.push({ connector_type: 'exception_queue_task', idempotency_key: j.request_id + ':exception:v1', status: 'created', payload_summary: 'Route to account owner; no downstream staffing action' });\n  }\n  return { json: { ...j, connector_jobs, outbound_messages, audit_events: [...j.audit_events, { event_type: 'ACTIONS_PREPARED', actor_type: 'system', detail: 'Next actions and customer communications prepared' }] } };\n});"
+        },
+        "id": "connector",
+        "name": "Prepare Actions and Messages",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          1860,
+          220
+        ]
+      },
+      {
+        "parameters": {
+          "mode": "runOnceForAllItems",
+          "language": "javaScript",
+          "jsCode": "const items = $input.all().map((item) => item.json);\nconst byTier = items.reduce((acc, item) => { acc[item.policy.automation_tier] = (acc[item.policy.automation_tier] || 0) + 1; return acc; }, {});\nconst queue = items.map((item) => ({\n  request_id: item.request_id,\n  source: item.source.type,\n  sender: item.sender.name,\n  raw_text: item.raw_text,\n  request_type: item.classification.request_type,\n  confidence: item.classification.confidence,\n  route: item.policy.automation_tier,\n  outcome: item.policy.outcome,\n  status: item.status,\n  recommended_action: item.outcome_payload.recommended_next_action || item.outcome_payload.diff_summary || item.outcome_payload.suggested_message || 'Review assignment plan and approve launch queue write',\n  prepared_actions: item.connector_jobs,\n  prepared_messages: item.outbound_messages,\n  audit_event_count: item.audit_events.length\n}));\nreturn [{\n  json: {\n    dashboard: 'Revenue Capture Agent Operator Queue',\n    generated_at: new Date().toISOString(),\n    metrics: {\n      total_requests: items.length,\n      assignment_plans: items.filter((i) => i.policy.outcome === 'assignment_plan').length,\n      change_plans: items.filter((i) => i.policy.outcome === 'change_plan').length,\n      clarification_requests: items.filter((i) => i.policy.outcome === 'clarification_plan').length,\n      exception_cases: items.filter((i) => i.policy.outcome === 'exception_case').length,\n      routes: byTier,\n      unapproved_system_writes: 0\n    },\n    queue,\n    audit_preview: items.flatMap((item) => item.audit_events.map((event) => ({ request_id: item.request_id, ...event })))\n  }\n}];"
+        },
+        "id": "summary",
+        "name": "Operator Queue Summary",
+        "type": "n8n-nodes-base.code",
+        "typeVersion": 2,
+        "position": [
+          2160,
+          220
+        ]
+      }
+    ],
+    "connections": {
+      "Run Intake Batch": {
+        "main": [
+          [
+            {
+              "node": "Request Feed",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Request Feed": {
+        "main": [
+          [
+            {
+              "node": "Normalize Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Slack Request Intake": {
+        "main": [
+          [
+            {
+              "node": "Normalize Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Email Request Intake": {
+        "main": [
+          [
+            {
+              "node": "Normalize Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Customer Form Intake": {
+        "main": [
+          [
+            {
+              "node": "Normalize Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "CRM / Ops System Intake": {
+        "main": [
+          [
+            {
+              "node": "Normalize Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Normalize Request": {
+        "main": [
+          [
+            {
+              "node": "Classify Request Intent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Classify Request Intent": {
+        "main": [
+          [
+            {
+              "node": "Resolve Customer Context",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Resolve Customer Context": {
+        "main": [
+          [
+            {
+              "node": "Validate Request",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Validate Request": {
+        "main": [
+          [
+            {
+              "node": "Route Work Item",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Route Work Item": {
+        "main": [
+          [
+            {
+              "node": "Create Assignment Plan",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Create Change Plan",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Draft Clarification",
+              "type": "main",
+              "index": 0
+            }
+          ],
+          [
+            {
+              "node": "Create Exception Case",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Assignment Plan": {
+        "main": [
+          [
+            {
+              "node": "Collect Work Items",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Create Change Plan": {
+        "main": [
+          [
+            {
+              "node": "Collect Work Items",
+              "type": "main",
+              "index": 1
+            }
+          ]
+        ]
+      },
+      "Draft Clarification": {
+        "main": [
+          [
+            {
+              "node": "Collect Work Items",
+              "type": "main",
+              "index": 2
+            }
+          ]
+        ]
+      },
+      "Create Exception Case": {
+        "main": [
+          [
+            {
+              "node": "Collect Work Items",
+              "type": "main",
+              "index": 3
+            }
+          ]
+        ]
+      },
+      "Collect Work Items": {
+        "main": [
+          [
+            {
+              "node": "Prepare Actions and Messages",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Prepare Actions and Messages": {
+        "main": [
+          [
+            {
+              "node": "Operator Queue Summary",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "pinData": {}
+  }
+]

@@ -1,0 +1,124 @@
+{
+  "name": "Revenue Capture Agent - 03 Decision Router",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Decision Router\n\nPurpose: convert the policy decision into one of four operational outcomes.\n\nOutcomes:\n- Assignment plan\n- Change plan\n- Clarification plan\n- Exception case\n\nProduction version uses Switch/IF nodes and calls sub-workflows for each outcome."
+      },
+      "id": "3b5f0b4a-7db7-4d8e-8fd9-300000000001",
+      "name": "Decision Router Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -260
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "3b5f0b4a-7db7-4d8e-8fd9-300000000002",
+      "name": "Manual Demo Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"request_id\": \"demo-request-001\",\n  \"automation_tier\": \"approval_required\",\n  \"request_type\": \"new_assignment_request\"\n}"
+      },
+      "id": "3b5f0b4a-7db7-4d8e-8fd9-300000000003",
+      "name": "Policy Decision Input",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -140,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"assignment_plan\": {\n    \"customer\": \"Acme Logistics\",\n    \"location\": \"Tracy Warehouse\",\n    \"position\": \"Forklift Operator\",\n    \"schedule\": \"next Mon-Thu, 6:00am-2:30pm\",\n    \"headcount\": 12,\n    \"assumptions\": [\"Same pay and requirements as prior week\"],\n    \"status\": \"approval_required\"\n  }\n}"
+      },
+      "id": "3b5f0b4a-7db7-4d8e-8fd9-300000000004",
+      "name": "Build Assignment Plan",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"clarification_plan\": {\n    \"missing_fields\": [\"location\", \"time\", \"headcount\"],\n    \"suggested_message\": \"Happy to. To set this up, I need the location, shift start/end time, and headcount.\"\n  }\n}"
+      },
+      "id": "3b5f0b4a-7db7-4d8e-8fd9-300000000005",
+      "name": "Build Clarification Plan",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        160
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"exception_case\": {\n    \"reason_codes\": [\"COMPLEX_MULTI_SITE_REQUEST\", \"POLICY_SENSITIVE_REQUEST\"],\n    \"recommended_next_action\": \"Route to account owner; do not automate.\"\n  }\n}"
+      },
+      "id": "3b5f0b4a-7db7-4d8e-8fd9-300000000006",
+      "name": "Build Exception Case",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        160,
+        320
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Demo Trigger": {
+      "main": [
+        [
+          {
+            "node": "Policy Decision Input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Policy Decision Input": {
+      "main": [
+        [
+          {
+            "node": "Build Assignment Plan",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Clarification Plan",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Build Exception Case",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
+

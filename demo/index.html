@@ -1,0 +1,928 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Revenue Capture Agent</title>
+    <meta
+      name="description"
+      content="Enterprise intake automation for turning inbound staffing demand into assignment plans, change plans, clarification requests, and exception handling."
+    />
+    <meta name="theme-color" content="#0f1728" />
+    <link rel="icon" type="image/x-icon" href="assets/favicon.ico" />
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32x32.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+    <meta property="og:title" content="Revenue Capture Agent" />
+    <meta
+      property="og:description"
+      content="Enterprise intake automation for turning inbound staffing demand into validated assignment plans, changes, clarifications, and exception handling."
+    />
+    <meta property="og:type" content="website" />
+    <meta
+      property="og:url"
+      content="https://taz33m.github.io/revenue-capture-workflow/"
+    />
+    <meta
+      property="og:image"
+      content="https://taz33m.github.io/revenue-capture-workflow/assets/logo.png"
+    />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Revenue Capture Agent" />
+    <meta
+      name="twitter:description"
+      content="Enterprise intake automation for turning inbound staffing demand into assignment plans, change plans, clarification requests, and exception handling."
+    />
+    <meta
+      name="twitter:image"
+      content="https://taz33m.github.io/revenue-capture-workflow/assets/logo.png"
+    />
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap");
+
+      :root {
+        --bg: #f4f4f4;
+        --panel: #ffffff;
+        --panel-2: #f8fafc;
+        --line: #dde1e6;
+        --line-strong: #c1c7cd;
+        --text: #161616;
+        --muted: #525252;
+        --blue: #0f62fe;
+        --blue-2: #78a9ff;
+        --green: #24a148;
+        --yellow: #f1c21b;
+        --red: #da1e28;
+        --ink: #21272a;
+        --shadow: 0 18px 40px rgba(8, 18, 36, 0.08);
+        --radius: 16px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: "IBM Plex Sans", "Avenir Next", sans-serif;
+      }
+
+      body {
+        background-image:
+          linear-gradient(to right, rgba(15, 98, 254, 0.035) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(15, 98, 254, 0.035) 1px, transparent 1px);
+        background-size: 32px 32px;
+      }
+
+      .shell {
+        width: min(1480px, calc(100vw - 40px));
+        margin: 0 auto;
+        padding: 24px 0 36px;
+      }
+
+      .topbar {
+        display: flex;
+        justify-content: space-between;
+        gap: 24px;
+        align-items: flex-start;
+        padding: 24px 28px;
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        background: linear-gradient(135deg, #0f1728 0%, #172d52 100%);
+        color: #ffffff;
+        box-shadow: var(--shadow);
+      }
+
+      .brand {
+        display: flex;
+        gap: 18px;
+        align-items: flex-start;
+      }
+
+      .brand-mark {
+        width: 56px;
+        height: 56px;
+        border-radius: 14px;
+        overflow: hidden;
+        background: rgba(255, 255, 255, 0.08);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+        display: grid;
+        place-items: center;
+      }
+
+      .brand-mark img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      .eyebrow {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--blue-2);
+      }
+
+      .topbar h1 {
+        margin: 8px 0 10px;
+        font-size: clamp(32px, 4vw, 48px);
+        line-height: 1.02;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+
+      .topbar p {
+        margin: 0;
+        max-width: 760px;
+        color: rgba(255, 255, 255, 0.82);
+        line-height: 1.6;
+        font-size: 16px;
+      }
+
+      .status-group {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: flex-end;
+        gap: 10px;
+      }
+
+      .status-chip {
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        background: rgba(255, 255, 255, 0.08);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .metrics {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 16px;
+        margin: 18px 0;
+      }
+
+      .metric {
+        padding: 18px 20px;
+        border-radius: var(--radius);
+        border: 1px solid var(--line);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 30px;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+      }
+
+      .metric span {
+        display: block;
+        margin-top: 6px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .workspace {
+        display: grid;
+        grid-template-columns: 360px minmax(0, 1fr);
+        gap: 18px;
+      }
+
+      .pane {
+        border: 1px solid var(--line);
+        border-radius: 18px;
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .pane-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 16px;
+        padding: 18px 20px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel-2);
+      }
+
+      .pane-head h2,
+      .pane-head h3 {
+        margin: 0;
+        font-size: 15px;
+        font-weight: 600;
+        letter-spacing: 0.02em;
+      }
+
+      .pane-head span {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+      }
+
+      .queue {
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+      }
+
+      .queue-card {
+        width: 100%;
+        text-align: left;
+        padding: 14px;
+        border-radius: 14px;
+        border: 1px solid var(--line);
+        background: #ffffff;
+        color: inherit;
+        cursor: pointer;
+        transition: border-color 140ms ease, transform 140ms ease, box-shadow 140ms ease;
+      }
+
+      .queue-card:hover,
+      .queue-card.active {
+        border-color: #8ab6ff;
+        transform: translateY(-1px);
+        box-shadow: 0 10px 28px rgba(15, 98, 254, 0.08);
+      }
+
+      .queue-top {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+        align-items: center;
+      }
+
+      .queue-card h3 {
+        margin: 12px 0 6px;
+        font-size: 16px;
+        font-weight: 600;
+      }
+
+      .queue-card p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.45;
+      }
+
+      .source {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+
+      .source-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 8px;
+        display: inline-grid;
+        place-items: center;
+        color: #ffffff;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .source-icon.slack {
+        background: linear-gradient(135deg, #36c5f0, #2eb67d 45%, #ecb22e 46%, #e01e5a);
+      }
+
+      .source-icon.gmail {
+        background: linear-gradient(135deg, #ea4335 0 34%, #fbbc04 35% 50%, #34a853 51% 68%, #4285f4 69%);
+      }
+
+      .source-icon.form {
+        background: linear-gradient(135deg, #24a148, #42be65);
+      }
+
+      .source-icon.crm {
+        background: linear-gradient(135deg, #4589ff, #0f62fe);
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        border-radius: 999px;
+        padding: 6px 10px;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .pill.approval {
+        background: rgba(15, 98, 254, 0.12);
+        color: var(--blue);
+      }
+
+      .pill.clarify {
+        background: rgba(241, 194, 27, 0.18);
+        color: #8a6800;
+      }
+
+      .pill.exception {
+        background: rgba(218, 30, 40, 0.12);
+        color: var(--red);
+      }
+
+      .detail {
+        padding: 22px;
+      }
+
+      .detail-head {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        gap: 20px;
+        align-items: start;
+        padding-bottom: 18px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .detail-head h2 {
+        margin: 10px 0 10px;
+        font-size: clamp(28px, 4vw, 40px);
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+      }
+
+      .detail-head p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 15px;
+        line-height: 1.55;
+      }
+
+      .score {
+        width: 120px;
+        height: 120px;
+        border-radius: 18px;
+        border: 1px solid var(--line);
+        background: linear-gradient(180deg, #ffffff, #f7f9fc);
+        display: grid;
+        place-items: center;
+        text-align: center;
+      }
+
+      .score strong {
+        display: block;
+        font-size: 28px;
+        font-weight: 600;
+      }
+
+      .score span {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+
+      .raw {
+        margin-top: 16px;
+        padding: 16px;
+        border-radius: 14px;
+        border: 1px solid #2d3f5f;
+        background: #1f2937;
+        color: #f4f4f4;
+        font-family: "IBM Plex Mono", monospace;
+        font-size: 13px;
+        line-height: 1.55;
+      }
+
+      .detail-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 0.85fr;
+        gap: 16px;
+        margin-top: 18px;
+      }
+
+      .detail-col {
+        display: grid;
+        gap: 16px;
+      }
+
+      .card {
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        background: #ffffff;
+        overflow: hidden;
+      }
+
+      .card-head {
+        padding: 14px 16px;
+        border-bottom: 1px solid var(--line);
+        background: var(--panel-2);
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #0f62fe;
+      }
+
+      .card-body {
+        padding: 16px;
+      }
+
+      .fields {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .field {
+        padding: 12px;
+        border-radius: 12px;
+        background: var(--panel-2);
+        border: 1px solid var(--line);
+      }
+
+      .field span {
+        display: block;
+        color: var(--muted);
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+      }
+
+      .field strong {
+        display: block;
+        margin-top: 6px;
+        font-size: 14px;
+        line-height: 1.4;
+      }
+
+      .card-body p {
+        margin: 0;
+        line-height: 1.6;
+        color: var(--text);
+      }
+
+      .actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-top: 16px;
+      }
+
+      .action {
+        border: 1px solid transparent;
+        border-radius: 999px;
+        padding: 10px 14px;
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: transform 140ms ease, border-color 140ms ease;
+      }
+
+      .action:hover {
+        transform: translateY(-1px);
+      }
+
+      .action.primary {
+        background: var(--blue);
+        color: #ffffff;
+      }
+
+      .action.secondary {
+        background: #ffffff;
+        color: var(--text);
+        border-color: var(--line-strong);
+      }
+
+      .action.tertiary {
+        background: #ffffff;
+        color: var(--red);
+        border-color: rgba(218, 30, 40, 0.28);
+      }
+
+      .timeline {
+        display: grid;
+        gap: 12px;
+      }
+
+      .event {
+        display: grid;
+        grid-template-columns: 12px 1fr;
+        gap: 10px;
+        line-height: 1.5;
+        color: var(--text);
+      }
+
+      .dot {
+        width: 10px;
+        height: 10px;
+        margin-top: 5px;
+        border-radius: 50%;
+        background: var(--blue);
+      }
+
+      .toast {
+        position: fixed;
+        right: 24px;
+        bottom: 24px;
+        max-width: 380px;
+        padding: 14px 16px;
+        border-radius: 14px;
+        background: #161616;
+        color: #ffffff;
+        box-shadow: var(--shadow);
+        transform: translateY(120px);
+        opacity: 0;
+        transition: all 180ms ease;
+      }
+
+      .toast.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+
+      @media (max-width: 1080px) {
+        .workspace,
+        .detail-grid,
+        .metrics,
+        .topbar {
+          grid-template-columns: 1fr;
+        }
+
+        .topbar {
+          display: grid;
+        }
+
+        .status-group {
+          justify-content: flex-start;
+        }
+      }
+
+      @media (max-width: 720px) {
+        .shell {
+          width: min(100vw - 20px, 1480px);
+        }
+
+        .fields {
+          grid-template-columns: 1fr;
+        }
+
+        .detail-head {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <div class="brand">
+          <div class="brand-mark">
+            <img src="assets/logo.png" alt="Revenue Capture Agent logo" />
+          </div>
+          <div>
+            <span class="eyebrow">Operations command center</span>
+            <h1>Revenue Capture Agent</h1>
+            <p>
+              Enterprise intake automation for turning inbound staffing demand
+              into assignment plans, change plans, clarification requests, and
+              exception handling with a full review trail.
+            </p>
+          </div>
+        </div>
+        <div class="status-group">
+          <span class="status-chip">Live intake routing</span>
+          <span class="status-chip">Approval-controlled execution</span>
+          <span class="status-chip">Audit trail enabled</span>
+        </div>
+      </header>
+
+      <section class="metrics" aria-label="operational summary">
+        <div class="metric">
+          <strong>4</strong>
+          <span>request routes</span>
+        </div>
+        <div class="metric">
+          <strong>92%</strong>
+          <span>intake confidence</span>
+        </div>
+        <div class="metric">
+          <strong>11m</strong>
+          <span>median to plan</span>
+        </div>
+        <div class="metric">
+          <strong>0</strong>
+          <span>unapproved writes</span>
+        </div>
+      </section>
+
+      <section class="workspace">
+        <aside class="pane">
+          <div class="pane-head">
+            <h2>Inbound Work Queue</h2>
+            <span>Priority review</span>
+          </div>
+          <nav class="queue" id="queue" aria-label="request queue"></nav>
+        </aside>
+
+        <section class="pane">
+          <div class="detail" id="detail" aria-live="polite"></div>
+        </section>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status"></div>
+
+    <script>
+      const scenarios = [
+        {
+          id: "new-assignment",
+          title: "Tracy forklift expansion",
+          source: "Slack",
+          sourceType: "slack",
+          tier: "approval",
+          tierLabel: "Review",
+          status: "Assignment plan",
+          confidence: 92,
+          raw: "Need 12 forklift operators next Mon-Thu, Tracy warehouse, 6am-2:30pm, same setup as last week but add 2 more people, orientation Sunday.",
+          summary: "Resolved the prior Tracy AM template, increased headcount, and prepared a launch-ready assignment plan.",
+          fields: {
+            Customer: "Acme Logistics",
+            Location: "Tracy Warehouse",
+            Role: "Forklift Operator",
+            Dates: "Next Mon-Thu",
+            Time: "6:00am-2:30pm",
+            Headcount: "12",
+            Orientation: "Sunday",
+            Commercials: "Carry forward current rate"
+          },
+          plan: "Prepare the Tracy Forklift AM assignment with 12 workers, copied requirements, Sunday orientation, and standard notification contacts.",
+          events: [
+            "Inbound Slack message captured",
+            "Prior assignment reference resolved",
+            "Validation passed with assumptions",
+            "Ready for operator review before launch"
+          ]
+        },
+        {
+          id: "change-plan",
+          title: "Backfill and headcount change",
+          source: "Email",
+          sourceType: "gmail",
+          tier: "approval",
+          tierLabel: "Review",
+          status: "Change plan",
+          confidence: 88,
+          raw: "For tomorrow's Tracy assignment, bump headcount from 8 to 10 and turn on backfill.",
+          summary: "Identified the target assignment and produced a before-and-after change plan for review.",
+          fields: {
+            Customer: "Acme Logistics",
+            Assignment: "Tracy Forklift AM",
+            Date: "Tomorrow",
+            Headcount: "8 to 10",
+            Backfill: "Enable",
+            Impact: "Live assignment update"
+          },
+          plan: "Prepare the headcount increase and backfill update for operator approval.",
+          events: [
+            "Email thread linked to existing assignment",
+            "Target assignment candidate selected",
+            "Change plan generated",
+            "Ready for review before assignment update"
+          ]
+        },
+        {
+          id: "clarify",
+          title: "Incomplete Friday shift",
+          source: "Customer form",
+          sourceType: "form",
+          tier: "clarify",
+          tierLabel: "Clarification",
+          status: "Clarification request",
+          confidence: 71,
+          raw: "Can you put up another warehouse shift for Friday?",
+          summary: "The request is valid, but launch-critical details are still missing.",
+          fields: {
+            Customer: "Needs confirmation",
+            Location: "Required",
+            Role: "Warehouse",
+            Date: "Friday",
+            Time: "Required",
+            Headcount: "Required"
+          },
+          plan: "Send a concise follow-up asking for location, role, shift start/end time, and headcount.",
+          events: [
+            "Customer request captured",
+            "Required launch details missing",
+            "Minimum question set generated",
+            "Waiting for customer reply"
+          ]
+        },
+        {
+          id: "exception",
+          title: "California multi-site coverage",
+          source: "CRM",
+          sourceType: "crm",
+          tier: "exception",
+          tierLabel: "Exception",
+          status: "Exception case",
+          confidence: 43,
+          raw: "We need coverage across all California sites for the next six weeks, same structure as Q4 but cheaper if possible.",
+          summary: "Complex multi-site, multi-week request with commercial review and ambiguous prior structure.",
+          fields: {
+            Customer: "Account record match pending",
+            Sites: "All California sites",
+            Duration: "Six weeks",
+            Reference: "Q4 structure",
+            Commercials: "Pricing discussion requested",
+            Route: "Account owner review"
+          },
+          plan: "Route to the account owner with a structured summary, ambiguity flags, and recommended next step.",
+          events: [
+            "CRM request captured",
+            "Complexity flags detected",
+            "Commercial review required",
+            "Exception case assigned"
+          ]
+        }
+      ];
+
+      const queue = document.querySelector("#queue");
+      const detail = document.querySelector("#detail");
+      const toast = document.querySelector("#toast");
+
+      function sourceBadge(item) {
+        const label =
+          item.sourceType === "slack"
+            ? "S"
+            : item.sourceType === "gmail"
+              ? "M"
+              : item.sourceType === "form"
+                ? "F"
+                : item.sourceType === "crm"
+                  ? "CRM"
+                  : "";
+
+        return `
+          <span class="source">
+            <span class="source-icon ${item.sourceType}" aria-hidden="true">${label}</span>
+            <span>${item.source}</span>
+          </span>
+        `;
+      }
+
+      function renderQueue(activeId) {
+        queue.innerHTML = scenarios
+          .map(
+            (item) => `
+              <button class="queue-card ${item.id === activeId ? "active" : ""}" data-id="${item.id}">
+                <div class="queue-top">
+                  ${sourceBadge(item)}
+                  <span class="pill ${item.tier}">${item.tierLabel}</span>
+                </div>
+                <h3>${item.title}</h3>
+                <p>${item.status} - ${item.summary}</p>
+              </button>
+            `
+          )
+          .join("");
+      }
+
+      function renderDetail(item) {
+        const fields = Object.entries(item.fields)
+          .map(
+            ([label, value]) => `
+              <div class="field">
+                <span>${label}</span>
+                <strong>${value}</strong>
+              </div>
+            `
+          )
+          .join("");
+
+        const events = item.events
+          .map(
+            (event) => `
+              <div class="event">
+                <span class="dot"></span>
+                <span>${event}</span>
+              </div>
+            `
+          )
+          .join("");
+
+        detail.innerHTML = `
+          <div class="pane-head" style="padding: 0 0 18px; border-bottom: 1px solid var(--line); background: transparent;">
+            <h3>Selected Request</h3>
+            <span>Prepared action summary</span>
+          </div>
+
+          <div class="detail-head">
+            <div>
+              ${sourceBadge(item)}
+              <div style="margin-top: 12px;"><span class="pill ${item.tier}">${item.status}</span></div>
+              <h2>${item.title}</h2>
+              <p>${item.summary}</p>
+              <div class="raw">${item.raw}</div>
+            </div>
+            <div class="score">
+              <div>
+                <strong>${item.confidence}%</strong>
+                <span>confidence</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-col">
+              <section class="card">
+                <div class="card-head">Structured request</div>
+                <div class="card-body">
+                  <div class="fields">${fields}</div>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">Prepared action</div>
+                <div class="card-body">
+                  <p>${item.plan}</p>
+                  <div class="actions">
+                    <button class="action primary" data-action="approve">Approve plan</button>
+                    <button class="action secondary" data-action="clarify">Review message</button>
+                    <button class="action tertiary" data-action="escalate">Escalate</button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <div class="detail-col">
+              <section class="card">
+                <div class="card-head">Control rule</div>
+                <div class="card-body">
+                  <p>
+                    Recommendations are validated before any staffing action is
+                    written into downstream systems.
+                  </p>
+                </div>
+              </section>
+
+              <section class="card">
+                <div class="card-head">Review trail</div>
+                <div class="card-body">
+                  <div class="timeline">${events}</div>
+                </div>
+              </section>
+            </div>
+          </div>
+        `;
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.setTimeout(() => toast.classList.remove("show"), 2200);
+      }
+
+      function activate(id) {
+        const item = scenarios.find((scenario) => scenario.id === id) || scenarios[0];
+        renderQueue(item.id);
+        renderDetail(item);
+      }
+
+      queue.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-id]");
+        if (!button) return;
+        activate(button.dataset.id);
+      });
+
+      detail.addEventListener("click", (event) => {
+        const button = event.target.closest("[data-action]");
+        if (!button) return;
+        const labels = {
+          approve: "Approval recorded. Launch action is ready.",
+          clarify: "Prepared message opened for review.",
+          escalate: "Exception case routed to the account owner."
+        };
+        showToast(labels[button.dataset.action]);
+      });
+
+      activate("new-assignment");
+    </script>
+  </body>
+</html>

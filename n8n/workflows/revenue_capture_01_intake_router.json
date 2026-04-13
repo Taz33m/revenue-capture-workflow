@@ -1,0 +1,111 @@
+{
+  "name": "Revenue Capture Agent - 01 Intake Router",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "Intake Router\n\nPurpose: receive Gmail, Slack, form, CRM, or manual intake payloads and create the canonical request record.\n\nProduction replacement nodes:\n- Gmail Trigger\n- Slack Trigger / Webhook\n- Form Trigger / Webhook\n- CRM Webhook\n- Postgres insert request + message"
+      },
+      "id": "1b5f0b4a-7db7-4d8e-8fd9-100000000001",
+      "name": "Intake Router Notes",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -520,
+        -220
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1b5f0b4a-7db7-4d8e-8fd9-100000000002",
+      "name": "Manual Demo Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -420,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"source_type\": \"slack\",\n  \"source_message_id\": \"demo-slack-001\",\n  \"source_thread_id\": \"demo-thread-001\",\n  \"sender\": {\n    \"name\": \"Jordan Smith\",\n    \"email\": \"jordan@acme.example\"\n  },\n  \"raw_text\": \"Need 12 forklift operators next Mon-Thu, Tracy warehouse, 6am-2:30pm, same setup as last week but add 2 more people, orientation Sunday.\"\n}"
+      },
+      "id": "1b5f0b4a-7db7-4d8e-8fd9-100000000003",
+      "name": "Sample Inbound Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"request_id\": \"demo-request-001\",\n  \"status\": \"received\",\n  \"normalized_text\": \"Need 12 forklift operators next Mon-Thu, Tracy warehouse, 6am-2:30pm, same setup as last week but add 2 more people, orientation Sunday.\",\n  \"next_workflow\": \"classify_and_extract\"\n}"
+      },
+      "id": "1b5f0b4a-7db7-4d8e-8fd9-100000000004",
+      "name": "Normalize + Create Request",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"audit_event\": \"REQUEST_RECEIVED\",\n  \"request_id\": \"demo-request-001\",\n  \"route\": \"request_router\",\n  \"note\": \"In production this node writes requests, request_messages, and audit_events to Postgres.\"\n}"
+      },
+      "id": "1b5f0b4a-7db7-4d8e-8fd9-100000000005",
+      "name": "Write Audit + Route",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        420,
+        120
+      ]
+    }
+  ],
+  "connections": {
+    "Manual Demo Trigger": {
+      "main": [
+        [
+          {
+            "node": "Sample Inbound Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample Inbound Request": {
+      "main": [
+        [
+          {
+            "node": "Normalize + Create Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Normalize + Create Request": {
+      "main": [
+        [
+          {
+            "node": "Write Audit + Route",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}
+

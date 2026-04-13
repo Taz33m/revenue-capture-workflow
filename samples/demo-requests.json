@@ -1,0 +1,48 @@
+[
+  {
+    "name": "new_assignment_reference_last_week",
+    "source_type": "slack",
+    "sender": {
+      "name": "Jordan Smith",
+      "email": "jordan@acme.example",
+      "slack_user_id": "U123"
+    },
+    "message_text": "Need 12 forklift operators next Mon-Thu, Tracy warehouse, 6am-2:30pm, same setup as last week but add 2 more people, orientation Sunday.",
+    "expected_outcome": "assignment_plan",
+    "expected_tier": "approval_required"
+  },
+  {
+    "name": "simple_assignment_modification",
+    "source_type": "gmail",
+    "sender": {
+      "name": "Jordan Smith",
+      "email": "jordan@acme.example"
+    },
+    "message_text": "For tomorrow's Tracy assignment, bump headcount from 8 to 10 and turn on backfill.",
+    "expected_outcome": "change_plan",
+    "expected_tier": "approval_required"
+  },
+  {
+    "name": "missing_information",
+    "source_type": "manual",
+    "sender": {
+      "name": "AM Paste",
+      "email": null
+    },
+    "message_text": "Can you put up another warehouse shift for Friday?",
+    "expected_outcome": "clarification_plan",
+    "expected_tier": "clarification_required"
+  },
+  {
+    "name": "complex_exception",
+    "source_type": "crm",
+    "sender": {
+      "name": "Account Note",
+      "email": null
+    },
+    "message_text": "We need coverage across all California sites for the next six weeks, same structure as Q4 but cheaper if possible.",
+    "expected_outcome": "exception_case",
+    "expected_tier": "exception_only"
+  }
+]
+
